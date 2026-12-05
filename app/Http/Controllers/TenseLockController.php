@@ -1,32 +1,25 @@
 <?php
 
-public function index(): View
-{
-    if (!\Illuminate\Support\Facades\Schema::hasTable('rooms')) {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
-    }
-
-    $rooms = Room::with('questions')->orderBy('room_number')->get();
-    // ... sisa kode biarkan tetap sama
-
 namespace App\Http\Controllers;
 
-abstract class Controller
-{
-    //
-}
 use App\Models\Leaderboard;
 use App\Models\Material;
 use App\Models\Room;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class TenseLockController extends Controller
 {
     public function index(): View
     {
+        if (!Schema::hasTable('rooms')) {
+            Artisan::call('migrate', ['--force' => true]);
+            Artisan::call('db:seed', ['--force' => true]);
+        }
+
         $rooms = Room::with('questions')->orderBy('room_number')->get();
         $materials = Material::orderBy('sort_order')->get()->groupBy('category_slug');
         $leaderboards = Leaderboard::orderByDesc('score')
