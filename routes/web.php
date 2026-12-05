@@ -14,3 +14,4 @@ Route::get('/setup-db', function () {
     Artisan::call('db:seed', ['--force' => true]);
     return 'Migrasi & Seeder berhasil! Silakan kembali ke halaman utama.';
 });
+

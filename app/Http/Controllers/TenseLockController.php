@@ -1,5 +1,15 @@
 <?php
 
+public function index(): View
+{
+    if (!\Illuminate\Support\Facades\Schema::hasTable('rooms')) {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+    }
+
+    $rooms = Room::with('questions')->orderBy('room_number')->get();
+    // ... sisa kode biarkan tetap sama
+
 namespace App\Http\Controllers;
 
 abstract class Controller
