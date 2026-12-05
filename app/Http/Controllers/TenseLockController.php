@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
-class TenseLockController extends Controller
+class TenseLockController
 {
     public function index(): View
     {
