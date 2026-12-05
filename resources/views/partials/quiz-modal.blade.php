@@ -72,3 +72,24 @@
     </button>
   </div>
 </div>
+<div id="name-prompt-overlay" class="surface-card hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="surface-card w-full max-w-sm rounded-3xl border-2 border-zinc-900 bg-white p-6 space-y-4 shadow-2xl animate-pop">
+    <div class="text-center">
+      <div class="text-3xl mb-1">✏️</div>
+      <h3 class="text-lg font-black">Siapa yang Bermain?</h3>
+      <p class="text-muted text-xs font-bold text-zinc-500">Masukkan nama kamu sebelum soal dimulai.</p>
+    </div>
+    <input id="modal-player-name" type="text" maxlength="50" placeholder="Nama Pemain / Kelompok"
+      class="surface-card w-full px-4 py-3 rounded-2xl border-2 border-zinc-300 bg-white text-sm font-extrabold focus:outline-none focus:border-zinc-900" />
+    <div class="flex gap-2.5">
+      <button id="btn-name-cancel" type="button"
+        class="duo-btn-3d flex-1 py-3 rounded-2xl border-2 border-b-4 border-zinc-300 bg-white text-zinc-600 font-black text-xs uppercase cursor-pointer">
+        Batal
+      </button>
+      <button id="btn-name-start" type="button"
+        class="duo-btn-3d flex-1 py-3 rounded-2xl bg-zinc-900 border-b-4 border-black text-white font-black text-xs uppercase cursor-pointer">
+        Mulai Main →
+      </button>
+    </div>
+  </div>
+</div>

@@ -58,12 +58,20 @@ class TenseLockController
         ], 201);
     }
 
-    public function resetLeaderboard(): JsonResponse
+    public function resetLeaderboard(Request $request): JsonResponse
     {
+        $adminPin = env('ADMIN_PIN', 'kelompok5admin');
+
+        if ($request->input('admin_pin') !== $adminPin) {
+            return response()->json([
+                'message' => 'PIN Admin salah! Hanya admin yang bisa menghapus skor.',
+            ], 403);
+        }
+
         Leaderboard::truncate();
 
         return response()->json([
-            'message' => 'Leaderboard berhasil direset.',
+            'message' => 'Leaderboard berhasil direset oleh Admin.',
             'leaderboards' => [],
         ]);
     }

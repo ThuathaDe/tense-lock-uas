@@ -52,10 +52,21 @@ document.addEventListener('DOMContentLoaded', () => {
     unitStartMs: 0
   };
 
+  let pendingStartAction = null;
+
   function updateStats() {
     document.getElementById('stat-streak').textContent = state.streak;
     document.getElementById('stat-xp').textContent = `${state.xp} XP`;
     document.getElementById('stat-hearts').textContent = state.hearts;
+  }
+
+  function openNamePrompt(actionFn) {
+    pendingStartAction = actionFn;
+    const sidebarInput = document.getElementById('player-name');
+    const modalInput = document.getElementById('modal-player-name');
+    modalInput.value = sidebarInput ? sidebarInput.value : 'Kelompok 5';
+    document.getElementById('name-prompt-overlay').classList.remove('hidden');
+    setTimeout(() => modalInput.focus(), 50);
   }
 
   function renderPath() {
@@ -102,8 +113,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
 
     container.querySelectorAll('[data-start-room]').forEach(btn => {
-      btn.addEventListener('click', () => window.QuizEngine.startRoom(Number(btn.dataset.startRoom)));
+      btn.addEventListener('click', () => {
+        const roomNum = Number(btn.dataset.startRoom);
+        openNamePrompt(() => window.QuizEngine.startRoom(roomNum));
+      });
     });
+
     container.querySelectorAll('[data-guide-jump]').forEach(btn => {
       btn.addEventListener('click', () => switchNav('guide'));
     });
@@ -152,8 +167,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.TenseApp = { ROOMS, config, state, updateStats, renderPath, renderLbRows, switchNav };
 
+  // Name Prompt Modal Listeners
+  document.getElementById('btn-name-cancel').addEventListener('click', () => {
+    pendingStartAction = null;
+    document.getElementById('name-prompt-overlay').classList.add('hidden');
+  });
+
+  document.getElementById('btn-name-start').addEventListener('click', () => {
+    const modalInput = document.getElementById('modal-player-name');
+    const sidebarInput = document.getElementById('player-name');
+    const chosen = modalInput.value.trim() || 'Kelompok 5';
+    if (sidebarInput) sidebarInput.value = chosen;
+    document.getElementById('name-prompt-overlay').classList.add('hidden');
+    if (pendingStartAction) {
+      const fn = pendingStartAction;
+      pendingStartAction = null;
+      fn();
+    }
+  });
+
   // Nav & Free Play Listeners
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => switchNav(b.dataset.nav)));
+
   document.querySelectorAll('.fp-count-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.freePlayCount = Number(btn.dataset.fpCount);
@@ -168,8 +203,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   });
+
   document.querySelectorAll('.fp-start-btn').forEach(btn => {
-    btn.addEventListener('click', () => window.QuizEngine.startFreePlay(btn.dataset.fpMode, state.freePlayCount));
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.fpMode;
+      openNamePrompt(() => window.QuizEngine.startFreePlay(mode, state.freePlayCount));
+    });
   });
 
   document.getElementById('btn-guide-back').addEventListener('click', () => switchNav('learn'));
@@ -194,16 +233,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.SFX.on) window.SFX.ok();
   });
 
-  document.getElementById('btn-reset-lb').addEventListener('click', () => document.getElementById('lb-confirm').classList.remove('hidden'));
-  document.getElementById('btn-lb-no').addEventListener('click', () => document.getElementById('lb-confirm').classList.add('hidden'));
-  document.getElementById('btn-lb-yes').addEventListener('click', async () => {
+  // Leaderboard Reset with Admin PIN
+  document.getElementById('btn-reset-lb').addEventListener('click', () => {
+    document.getElementById('lb-error-msg').classList.add('hidden');
+    document.getElementById('lb-confirm').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-lb-no').addEventListener('click', () => {
+    document.getElementById('admin-pin-input').value = '';
+    document.getElementById('lb-error-msg').classList.add('hidden');
     document.getElementById('lb-confirm').classList.add('hidden');
+  });
+
+  document.getElementById('btn-lb-yes').addEventListener('click', async () => {
+    const pin = document.getElementById('admin-pin-input').value;
+    const errEl = document.getElementById('lb-error-msg');
+    errEl.classList.add('hidden');
+
     try {
       const res = await fetch(config.resetScoreUrl, {
         method: 'DELETE',
-        headers: { 'X-CSRF-TOKEN': config.csrfToken }
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': config.csrfToken },
+        body: JSON.stringify({ admin_pin: pin })
       });
-      if (res.ok) renderLbRows([]);
+      const json = await res.json();
+      if (!res.ok) {
+        errEl.textContent = json.message || 'PIN Admin salah!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('lb-confirm').classList.add('hidden');
+      renderLbRows([]);
     } catch {}
   });
 

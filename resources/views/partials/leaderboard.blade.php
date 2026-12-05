@@ -9,12 +9,15 @@
     </button>
   </div>
 
-  <div id="lb-confirm" class="hidden p-3.5 rounded-2xl border-2 border-zinc-900 bg-zinc-100 text-zinc-900 flex items-center justify-between gap-3">
-    <span class="text-xs font-bold">Hapus semua data leaderboard dari database?</span>
-    <div class="flex gap-2">
-      <button id="btn-lb-yes" type="button" class="px-3 py-1 rounded-lg bg-zinc-900 text-white text-xs font-extrabold cursor-pointer">Ya</button>
-      <button id="btn-lb-no" type="button" class="px-3 py-1 rounded-lg bg-white border border-zinc-300 text-zinc-700 text-xs font-extrabold cursor-pointer">Batal</button>
+  <div id="lb-confirm" class="hidden p-4 rounded-2xl border-2 border-zinc-900 bg-zinc-100 text-zinc-900 space-y-2.5">
+    <div class="text-xs font-extrabold">Masukkan PIN Admin untuk menghapus semua skor:</div>
+    <div class="flex flex-wrap items-center gap-2">
+      <input id="admin-pin-input" type="password" placeholder="PIN Admin..."
+        class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border-2 border-zinc-300 bg-white text-xs font-bold focus:outline-none focus:border-zinc-900" />
+      <button id="btn-lb-yes" type="button" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-extrabold cursor-pointer">Hapus</button>
+      <button id="btn-lb-no" type="button" class="px-3.5 py-1.5 rounded-xl bg-white border border-zinc-300 text-zinc-700 text-xs font-extrabold cursor-pointer">Batal</button>
     </div>
+    <p id="lb-error-msg" class="hidden text-xs font-extrabold text-rose-600"></p>
   </div>
 
   <div id="lb-list" class="space-y-2.5">
