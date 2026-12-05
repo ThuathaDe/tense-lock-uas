@@ -10,7 +10,7 @@
     <div class="flex gap-2">
       <button type="button" data-fp-count="5" class="fp-count-btn px-3.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white text-xs font-extrabold cursor-pointer">5 Soal</button>
       <button type="button" data-fp-count="10" class="fp-count-btn px-3.5 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">10 Soal</button>
-      <button type="button" data-fp-count="99" class="fp-count-btn px-3.5 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Semua (20 Soal)</button>
+      <button type="button" data-fp-count="99" class="fp-count-btn px-3.5 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Semua (40 Soal)</button>
     </div>
   </div>
 

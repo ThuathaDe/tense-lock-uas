@@ -225,6 +225,32 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.setAttribute('data-theme', state.theme);
     renderPath();
   });
+  //theme select handphone
+  const THEME_ORDER = ['mono', 'dark', 'classic'];
+  const THEME_NAMES = { mono: 'Hitam Putih', dark: 'Dark Noir', classic: 'Klasik' };
+
+  function applyTheme(nextTheme) {
+    state.theme = nextTheme;
+    document.body.setAttribute('data-theme', nextTheme);
+    const sel = document.getElementById('theme-select');
+    if (sel) sel.value = nextTheme;
+    const lbl = document.getElementById('theme-top-label');
+    if (lbl) lbl.textContent = THEME_NAMES[nextTheme] || 'Hitam Putih';
+    renderPath();
+  }
+
+  document.getElementById('theme-select').addEventListener('change', (e) => applyTheme(e.target.value));
+
+  document.getElementById('btn-theme-top').addEventListener('click', () => {
+    const idx = THEME_ORDER.indexOf(state.theme);
+    const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+    applyTheme(next);
+  });
+
+  document.getElementById('btn-sound-top').addEventListener('click', () => {
+    document.getElementById('btn-sound').click();
+    document.getElementById('sound-top-icon').textContent = window.SFX.on ? '🔊' : '🔇';
+  });
 
   document.getElementById('btn-sound').addEventListener('click', () => {
     window.SFX.on = !window.SFX.on;
