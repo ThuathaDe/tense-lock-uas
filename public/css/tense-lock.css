@@ -1,0 +1,56 @@
+body {
+  font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.duo-btn-3d {
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
+}
+
+.duo-btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 2px !important;
+}
+
+@keyframes floatBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.animate-float {
+  animation: floatBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: popIn 0.2s ease-out;
+}
+
+/* Theme: Monochrome (Hitam Putih Default) */
+body[data-theme="mono"] {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Theme: Dark Noir (Hitam Elegan) */
+body[data-theme="dark"] {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+body[data-theme="dark"] .surface-card {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+  color: #f4f4f5 !important;
+}
+body[data-theme="dark"] .surface-muted {
+  background-color: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #e4e4e7 !important;
+}
+body[data-theme="dark"] .text-muted {
+  color: #a1a1aa !important;
+}
