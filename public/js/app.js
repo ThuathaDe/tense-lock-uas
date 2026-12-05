@@ -33,6 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ]
   };
 
+  const THEME_ORDER = ['mono', 'dark', 'classic'];
+  const THEME_NAMES = { mono: 'Hitam Putih', dark: 'Dark Noir', classic: 'Klasik' };
+
   const state = {
     theme: 'mono',
     freePlayCount: 5,
@@ -53,11 +56,23 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   let pendingStartAction = null;
+  let allLeaderboards = JSON.parse(document.getElementById('lb-initial-data')?.textContent || '[]');
+  let activeLbFilter = 'all';
 
   function updateStats() {
     document.getElementById('stat-streak').textContent = state.streak;
     document.getElementById('stat-xp').textContent = `${state.xp} XP`;
     document.getElementById('stat-hearts').textContent = state.hearts;
+  }
+
+  function applyTheme(nextTheme) {
+    state.theme = nextTheme;
+    document.body.setAttribute('data-theme', nextTheme);
+    const sel = document.getElementById('theme-select');
+    if (sel) sel.value = nextTheme;
+    const lbl = document.getElementById('theme-top-label');
+    if (lbl) lbl.textContent = THEME_NAMES[nextTheme] || 'Hitam Putih';
+    renderPath();
   }
 
   function openNamePrompt(actionFn) {
@@ -126,11 +141,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderLbRows(rows) {
     const el = document.getElementById('lb-list');
-    if (!rows.length) {
-      el.innerHTML = '<div class="surface-muted p-6 rounded-2xl border-2 border-zinc-200 bg-zinc-50 text-center text-sm font-bold text-zinc-400">Belum ada skor tersimpan. Selesaikan Unit di menu Belajar!</div>';
+    const filtered = activeLbFilter === 'all'
+      ? rows
+      : rows.filter(r => r.mode_slug === activeLbFilter);
+
+    if (!filtered.length) {
+      el.innerHTML = '<div class="surface-muted p-6 rounded-2xl border-2 border-zinc-200 bg-zinc-50 text-center text-sm font-bold text-zinc-400">Belum ada skor pada kategori ini.</div>';
       return;
     }
-    el.innerHTML = rows.map((row, i) => {
+
+    el.innerHTML = filtered.slice(0, 15).map((row, i) => {
       const m = String(Math.floor(row.duration_seconds / 60)).padStart(2, '0');
       const s = String(row.duration_seconds % 60).padStart(2, '0');
       return `
@@ -139,13 +159,18 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="w-8 h-8 rounded-xl bg-zinc-900 text-white font-black flex items-center justify-center text-sm">${i + 1}</span>
             <div>
               <div class="font-extrabold text-sm">${row.player_name}</div>
-              <div class="text-muted text-xs font-bold text-zinc-400">Akurasi ${row.accuracy}% • ${m}:${s}</div>
+              <div class="text-muted text-xs font-bold text-zinc-400">${row.mode_label || 'Unit'} • Akurasi ${row.accuracy}% • ${m}:${s}</div>
             </div>
           </div>
           <div class="font-black text-sm">${row.score} XP</div>
         </div>
       `;
     }).join('');
+  }
+
+  function setLeaderboards(rows) {
+    allLeaderboards = rows;
+    renderLbRows(allLeaderboards);
   }
 
   function switchNav(target) {
@@ -165,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.TenseApp = { ROOMS, config, state, updateStats, renderPath, renderLbRows, switchNav };
+  window.TenseApp = { ROOMS, config, state, updateStats, renderPath, renderLbRows, setLeaderboards, switchNav };
 
   // Name Prompt Modal Listeners
   document.getElementById('btn-name-cancel').addEventListener('click', () => {
@@ -211,6 +236,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Leaderboard Tabs
+  document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLbFilter = btn.dataset.lbFilter;
+      document.querySelectorAll('.lb-tab-btn').forEach(b => {
+        const act = b === btn;
+        b.classList.toggle('border-zinc-900', act);
+        b.classList.toggle('bg-zinc-900', act);
+        b.classList.toggle('text-white', act);
+        b.classList.toggle('border-zinc-200', !act);
+        b.classList.toggle('bg-white', !act);
+        b.classList.toggle('text-zinc-600', !act);
+      });
+      renderLbRows(allLeaderboards);
+    });
+  });
+
   document.getElementById('btn-guide-back').addEventListener('click', () => switchNav('learn'));
   document.getElementById('btn-quiz-action').addEventListener('click', () => window.QuizEngine.handleAction());
   document.getElementById('btn-quiz-close').addEventListener('click', () => document.getElementById('quiz-overlay').classList.add('hidden'));
@@ -220,43 +262,26 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPath();
   });
 
-  document.getElementById('theme-select').addEventListener('change', (e) => {
-    state.theme = e.target.value;
-    document.body.setAttribute('data-theme', state.theme);
-    renderPath();
-  });
-  //theme select handphone
-  const THEME_ORDER = ['mono', 'dark', 'classic'];
-  const THEME_NAMES = { mono: 'Hitam Putih', dark: 'Dark Noir', classic: 'Klasik' };
+  // Theme & Sound Listeners (Desktop + Mobile)
+  document.getElementById('theme-select')?.addEventListener('change', (e) => applyTheme(e.target.value));
 
-  function applyTheme(nextTheme) {
-    state.theme = nextTheme;
-    document.body.setAttribute('data-theme', nextTheme);
-    const sel = document.getElementById('theme-select');
-    if (sel) sel.value = nextTheme;
-    const lbl = document.getElementById('theme-top-label');
-    if (lbl) lbl.textContent = THEME_NAMES[nextTheme] || 'Hitam Putih';
-    renderPath();
-  }
-
-  document.getElementById('theme-select').addEventListener('change', (e) => applyTheme(e.target.value));
-
-  document.getElementById('btn-theme-top').addEventListener('click', () => {
+  document.getElementById('btn-theme-top')?.addEventListener('click', () => {
     const idx = THEME_ORDER.indexOf(state.theme);
     const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
     applyTheme(next);
   });
 
-  document.getElementById('btn-sound-top').addEventListener('click', () => {
-    document.getElementById('btn-sound').click();
-    document.getElementById('sound-top-icon').textContent = window.SFX.on ? '🔊' : '🔇';
-  });
-
-  document.getElementById('btn-sound').addEventListener('click', () => {
+  document.getElementById('btn-sound')?.addEventListener('click', () => {
     window.SFX.on = !window.SFX.on;
     document.getElementById('sound-icon').textContent = window.SFX.on ? '🔊' : '🔇';
     document.getElementById('sound-label').textContent = window.SFX.on ? 'Suara: ON' : 'Suara: OFF';
+    const topIcon = document.getElementById('sound-top-icon');
+    if (topIcon) topIcon.textContent = window.SFX.on ? '🔊' : '🔇';
     if (window.SFX.on) window.SFX.ok();
+  });
+
+  document.getElementById('btn-sound-top')?.addEventListener('click', () => {
+    document.getElementById('btn-sound').click();
   });
 
   // Leaderboard Reset with Admin PIN
@@ -290,10 +315,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       document.getElementById('admin-pin-input').value = '';
       document.getElementById('lb-confirm').classList.add('hidden');
-      renderLbRows([]);
+      setLeaderboards([]);
     } catch {}
   });
 
   updateStats();
   renderPath();
+  renderLbRows(allLeaderboards);
 });

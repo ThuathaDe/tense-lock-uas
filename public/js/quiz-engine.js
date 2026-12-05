@@ -81,7 +81,6 @@ window.QuizEngine = {
     if (q.question_type === 'arrange') {
       qEl.textContent = 'Klik balok kata di bawah untuk menyusun kalimat yang benar:';
       const shuffledWords = this.shuffle(q.options.map((w, i) => ({ word: w, id: i })));
-      state.arrangePool = shuffledWords;
 
       optsEl.innerHTML = `
         <div id="arrange-answer-zone" class="surface-muted min-h-[60px] p-3.5 rounded-2xl border-2 border-dashed border-zinc-400 bg-zinc-50 flex flex-wrap gap-2 items-center mb-3">
@@ -241,7 +240,7 @@ window.QuizEngine = {
   },
 
   async finishUnit() {
-    const { state, config, updateStats, renderLbRows } = window.TenseApp;
+    const { state, config, updateStats, setLeaderboards } = window.TenseApp;
     const r = state.activeRoom;
     const totalQ = state.activeQuestions.length;
     document.getElementById('quiz-overlay').classList.add('hidden');
@@ -256,7 +255,7 @@ window.QuizEngine = {
       if (state.unlockedUnit === r.room_number && r.room_number < window.TenseApp.ROOMS.length) state.unlockedUnit++;
     }
 
-    const name = document.getElementById('player-name').value.trim() || 'Kelompok 5';
+    const name = document.getElementById('player-name')?.value.trim() || 'Kelompok 5';
     updateStats();
     window.SFX.win();
     if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
@@ -269,13 +268,18 @@ window.QuizEngine = {
     document.getElementById('comp-acc').textContent = `${acc}%`;
     document.getElementById('complete-overlay').classList.remove('hidden');
 
+    const modeSlug = state.isFreePlay ? 'freeplay' : `unit-${r.room_number}`;
+    const modeLabel = state.isFreePlay ? 'Main Bebas' : `Unit ${r.room_number}: ${r.title}`;
+
     try {
       const res = await fetch(config.storeScoreUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': config.csrfToken },
         body: JSON.stringify({
           player_name: name,
-          score: state.xp,
+          mode_slug: modeSlug,
+          mode_label: modeLabel,
+          score: gained,
           accuracy: acc,
           duration_seconds: durationSec,
           won: true
@@ -283,7 +287,7 @@ window.QuizEngine = {
       });
       if (res.ok) {
         const json = await res.json();
-        renderLbRows(json.leaderboards);
+        setLeaderboards(json.leaderboards);
       }
     } catch {}
   }

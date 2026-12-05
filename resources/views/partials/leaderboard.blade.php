@@ -2,11 +2,22 @@
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-2xl font-black">🏆 Papan Skor</h1>
-      <p class="text-muted text-sm font-semibold text-zinc-500">Data tersimpan langsung di database Laravel.</p>
+      <p class="text-muted text-sm font-semibold text-zinc-500">Peringkat per Unit & Mode Main Bebas.</p>
     </div>
     <button id="btn-reset-lb" type="button" class="px-3.5 py-2 rounded-xl border-2 border-zinc-300 bg-zinc-100 text-zinc-800 text-xs font-extrabold hover:bg-zinc-200 cursor-pointer">
       Reset
     </button>
+  </div>
+
+  <!-- Tab Filter Scoreboard per Level & Free Play -->
+  <div id="lb-tabs" class="flex flex-wrap gap-2">
+    <button type="button" data-lb-filter="all" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white text-xs font-extrabold cursor-pointer">Semua</button>
+    <button type="button" data-lb-filter="unit-1" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Unit 1</button>
+    <button type="button" data-lb-filter="unit-2" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Unit 2</button>
+    <button type="button" data-lb-filter="unit-3" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Unit 3</button>
+    <button type="button" data-lb-filter="unit-4" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Unit 4</button>
+    <button type="button" data-lb-filter="unit-5" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">Unit 5</button>
+    <button type="button" data-lb-filter="freeplay" class="lb-tab-btn px-3 py-1.5 rounded-xl border-2 border-zinc-200 bg-white text-zinc-600 text-xs font-extrabold cursor-pointer">🎲 Main Bebas</button>
   </div>
 
   <div id="lb-confirm" class="hidden p-4 rounded-2xl border-2 border-zinc-900 bg-zinc-100 text-zinc-900 space-y-2.5">
@@ -20,22 +31,6 @@
     <p id="lb-error-msg" class="hidden text-xs font-extrabold text-rose-600"></p>
   </div>
 
-  <div id="lb-list" class="space-y-2.5">
-    @forelse($leaderboards as $i => $row)
-      <div class="surface-card flex items-center justify-between p-4 rounded-2xl border-2 border-zinc-200 bg-white">
-        <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-xl bg-zinc-900 text-white font-black flex items-center justify-center text-sm">{{ $i + 1 }}</span>
-          <div>
-            <div class="font-extrabold text-sm">{{ $row->player_name }}</div>
-            <div class="text-muted text-xs font-bold text-zinc-400">Akurasi {{ $row->accuracy }}% • {{ gmdate('i:s', $row->duration_seconds) }}</div>
-          </div>
-        </div>
-        <div class="font-black text-sm">{{ $row->score }} XP</div>
-      </div>
-    @empty
-      <div class="surface-muted p-6 rounded-2xl border-2 border-zinc-200 bg-zinc-50 text-center text-sm font-bold text-zinc-400">
-        Belum ada skor tersimpan. Selesaikan Unit di menu Belajar!
-      </div>
-    @endforelse
-  </div>
+  <div id="lb-list" class="space-y-2.5"></div>
+  <script id="lb-initial-data" type="application/json">@json($leaderboards)</script>
 </section>

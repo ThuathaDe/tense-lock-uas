@@ -24,7 +24,7 @@ class TenseLockController
         $materials = Material::orderBy('sort_order')->get()->groupBy('category_slug');
         $leaderboards = Leaderboard::orderByDesc('score')
             ->orderBy('duration_seconds')
-            ->limit(15)
+            ->limit(100)
             ->get();
 
         return view('tense-lock', compact('rooms', 'materials', 'leaderboards'));
@@ -34,6 +34,8 @@ class TenseLockController
     {
         $validated = $request->validate([
             'player_name' => ['required', 'string', 'max:50'],
+            'mode_slug' => ['required', 'string', 'max:30'],
+            'mode_label' => ['required', 'string', 'max:80'],
             'score' => ['required', 'integer', 'min:0'],
             'accuracy' => ['required', 'integer', 'min:0', 'max:100'],
             'duration_seconds' => ['required', 'integer', 'min:0'],
@@ -42,6 +44,8 @@ class TenseLockController
 
         $entry = Leaderboard::create([
             'player_name' => $validated['player_name'],
+            'mode_slug' => $validated['mode_slug'],
+            'mode_label' => $validated['mode_label'],
             'score' => $validated['score'],
             'accuracy' => $validated['accuracy'],
             'duration_seconds' => $validated['duration_seconds'],
@@ -53,7 +57,7 @@ class TenseLockController
             'data' => $entry,
             'leaderboards' => Leaderboard::orderByDesc('score')
                 ->orderBy('duration_seconds')
-                ->limit(15)
+                ->limit(100)
                 ->get(),
         ], 201);
     }
