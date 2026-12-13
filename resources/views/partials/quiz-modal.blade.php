@@ -22,8 +22,18 @@
       <div id="quiz-hint-box" class="hidden mb-4 p-3.5 rounded-2xl border-2 border-zinc-300 bg-zinc-100 text-zinc-900 text-xs sm:text-sm font-bold"></div>
 
       <div class="flex items-start gap-3.5 mb-6">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-zinc-900 border-2 border-black flex items-center justify-center text-3xl sm:text-4xl shrink-0">
-          🦉
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-zinc-900 border-2 border-black flex items-center justify-center p-2 shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+            <circle cx="16" cy="18" r="9" fill="#18181b" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="48" cy="18" r="9" fill="#18181b" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="32" cy="35" r="21" fill="#ffffff"/>
+            <ellipse cx="23" cy="33" rx="5.5" ry="6.5" transform="rotate(-15 23 33)" fill="#18181b"/>
+            <ellipse cx="41" cy="33" rx="5.5" ry="6.5" transform="rotate(15 41 33)" fill="#18181b"/>
+            <circle cx="24" cy="31.5" r="2" fill="#ffffff"/>
+            <circle cx="40" cy="31.5" r="2" fill="#ffffff"/>
+            <ellipse cx="32" cy="40" rx="3.5" ry="2.5" fill="#18181b"/>
+            <path d="M28 45 Q32 49 36 45" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="surface-muted flex-1 p-4 rounded-2xl border-2 border-zinc-200 bg-zinc-50">
           <div id="quiz-context" class="text-muted text-xs font-bold text-zinc-400 mb-1"></div>
