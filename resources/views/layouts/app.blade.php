@@ -32,8 +32,8 @@
     data-reset-url="{{ route('tense-lock.score.reset') }}">
   </div>
 
-  <script src="{{ asset('js/sound.js') }}"></script>
-  <script src="{{ asset('js/quiz-engine.js') }}"></script>
-  <script src="{{ asset('js/app.js') }}"></script>
+  <script src="{{ asset('js/sound.js') }}?v=2"></script>
+  <script src="{{ asset('js/quiz-engine.js') }}?v=2"></script>
+  <script src="{{ asset('js/app.js') }}?v=2"></script>
 </body>
 </html>
