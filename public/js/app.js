@@ -59,6 +59,39 @@ document.addEventListener('DOMContentLoaded', () => {
   let allLeaderboards = JSON.parse(document.getElementById('lb-initial-data')?.textContent || '[]');
   let activeLbFilter = 'all';
 
+  const STORAGE_KEY = 'kumatense_progress_v1';
+
+  function saveProgress() {
+    try {
+      const nameInput = document.getElementById('player-name');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        unlockedUnit: state.unlockedUnit,
+        completedUnits: state.completedUnits,
+        xp: state.xp,
+        streak: state.streak,
+        theme: state.theme,
+        playerName: nameInput ? nameInput.value : 'Kelompok 5'
+      }));
+    } catch {}
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (typeof saved.unlockedUnit === 'number') state.unlockedUnit = Math.max(1, saved.unlockedUnit);
+      if (Array.isArray(saved.completedUnits)) state.completedUnits = saved.completedUnits;
+      if (typeof saved.xp === 'number') state.xp = saved.xp;
+      if (typeof saved.streak === 'number') state.streak = saved.streak;
+      if (saved.playerName) {
+        const nameInput = document.getElementById('player-name');
+        if (nameInput) nameInput.value = saved.playerName;
+      }
+      if (saved.theme) applyTheme(saved.theme);
+    } catch {}
+  }
+
   function updateStats() {
     document.getElementById('stat-streak').textContent = state.streak;
     document.getElementById('stat-xp').textContent = `${state.xp} XP`;
@@ -73,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lbl = document.getElementById('theme-top-label');
     if (lbl) lbl.textContent = THEME_NAMES[nextTheme] || 'Hitam Putih';
     renderPath();
+    saveProgress();
   }
 
   function openNamePrompt(actionFn) {
@@ -190,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.TenseApp = { ROOMS, config, state, updateStats, renderPath, renderLbRows, setLeaderboards, switchNav };
+  window.TenseApp = { ROOMS, config, state, updateStats, renderPath, renderLbRows, setLeaderboards, switchNav, saveProgress };
 
   // Name Prompt Modal Listeners
   document.getElementById('btn-name-cancel').addEventListener('click', () => {
@@ -203,6 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sidebarInput = document.getElementById('player-name');
     const chosen = modalInput.value.trim() || 'Kelompok 5';
     if (sidebarInput) sidebarInput.value = chosen;
+    saveProgress();
     document.getElementById('name-prompt-overlay').classList.add('hidden');
     if (pendingStartAction) {
       const fn = pendingStartAction;
@@ -210,6 +245,8 @@ document.addEventListener('DOMContentLoaded', () => {
       fn();
     }
   });
+
+  document.getElementById('player-name')?.addEventListener('input', saveProgress);
 
   // Nav & Free Play Listeners
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => switchNav(b.dataset.nav)));
@@ -319,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {}
   });
 
+  loadProgress();
   updateStats();
   renderPath();
   renderLbRows(allLeaderboards);

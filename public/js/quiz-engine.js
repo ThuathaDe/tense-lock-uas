@@ -224,6 +224,7 @@ window.QuizEngine = {
       }
       fbDesc.textContent = q.explanation;
       updateStats();
+      if (window.TenseApp.saveProgress) window.TenseApp.saveProgress();
     } else {
       if (state.hearts === 0) {
         document.getElementById('quiz-overlay').classList.add('hidden');
@@ -257,6 +258,7 @@ window.QuizEngine = {
 
     const name = document.getElementById('player-name')?.value.trim() || 'Kelompok 5';
     updateStats();
+    if (window.TenseApp.saveProgress) window.TenseApp.saveProgress();
     window.SFX.win();
     if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
 
